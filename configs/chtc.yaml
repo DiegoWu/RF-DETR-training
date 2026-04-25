@@ -1,0 +1,33 @@
+# Fine-tuning config tuned for a CHTC execute node with 1x GPU (>=16GB VRAM).
+# See configs/default.yaml for the full list of tunable fields.
+
+model: RFDETRMedium
+pretrain_weights: null
+
+# These are overridden on the CLI by chtc/run_train.sh, but keep sane defaults.
+dataset_dir: data/Basketball-detection-1
+output_dir: runs/basketball-v1
+
+epochs: 50
+batch_size: 8
+grad_accum_steps: 2
+lr: 1.0e-4
+lr_encoder: 1.5e-4
+weight_decay: 1.0e-4
+resolution: null
+
+device: cuda
+use_ema: true
+gradient_checkpointing: false
+checkpoint_interval: 10
+
+early_stopping: true
+early_stopping_patience: 5
+early_stopping_min_delta: 0.001
+early_stopping_use_ema: true
+
+# Enable if you've run `pip install "rfdetr[metrics]"` inside the packed env.
+tensorboard: false
+wandb: false
+project: rf-detr-finetune
+run: null

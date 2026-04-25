@@ -1,0 +1,16 @@
+# `[train,loggers]` are required for `model.train(...)` (pulls in
+# pytorch-lightning + related deps). Without them you'll see:
+#   ImportError: RF-DETR training dependencies are missing. ...
+rfdetr[train,loggers]>=1.6.0
+supervision>=0.25.0
+pyyaml>=6.0
+pillow>=10.0.0
+requests>=2.31.0
+
+# Optional, enabled via rfdetr extras when needed:
+#   pip install "rfdetr[metrics]"       # tensorboard + wandb loggers
+#   pip install "rfdetr[onnxexport]"    # ONNX export
+#   pip install "rfdetr[plus]"          # XL / 2XL detection models (PML 1.0)
+
+# Optional: pull datasets from Roboflow Universe
+# roboflow>=1.1.0

@@ -1,0 +1,66 @@
+# Fine-tuning config for RF-DETR object detection.
+#
+# Tuned for Apple Silicon (M1/M2/M3/M4) running on MPS. For NVIDIA GPUs, see
+# the comments next to each field.
+#
+# Pick a model size by setting `model` to one of:
+#   RFDETRNano | RFDETRSmall | RFDETRMedium | RFDETRLarge
+#   RFDETRXLarge | RFDETR2XLarge        (requires `pip install rfdetr[plus]`)
+#
+# For segmentation, use RFDETRSeg{Nano,Small,Medium,Large,XLarge,2XLarge}.
+
+# Smallest model — fastest + lowest memory. On an NVIDIA GPU you can safely
+# use RFDETRMedium or RFDETRLarge instead.
+model: RFDETRNano
+
+# Optional: resume fine-tuning from a local checkpoint (.pth) instead of the
+# default pre-trained COCO weights.
+pretrain_weights: null
+
+# Path to your COCO-formatted dataset (must contain train/ valid/ test/).
+# This path matches what `scripts/download_dataset.py` produces for the
+# Roboflow Universe project `basketball-6vyfz/basketball-detection-srfkd` v1.
+dataset_dir: data/Basketball-detection-1
+
+# Where training artifacts (checkpoints, logs) are written.
+output_dir: outputs/basketball-v1
+
+# --- Training hyperparameters -------------------------------------------------
+# Total effective batch size is batch_size * grad_accum_steps (target: ~16).
+#   Apple Silicon (MPS): batch_size=2, grad_accum_steps=8   (default below)
+#   T4 / 3090          : batch_size=4, grad_accum_steps=4
+#   A100 / H100        : batch_size=16, grad_accum_steps=1
+epochs: 20
+batch_size: 2
+grad_accum_steps: 8
+
+lr: 1.0e-4
+lr_encoder: 1.5e-4
+weight_decay: 1.0e-4
+
+# Input resolution (must be divisible by 56). Leaving null uses the model's
+# default resolution from the README (Nano = 384).
+resolution: null
+
+# --- Runtime ------------------------------------------------------------------
+# "mps" = Apple Silicon GPU. Use "cuda" on NVIDIA, "cpu" on Intel Macs or as
+# a fallback. `scripts/train.py` automatically sets
+# PYTORCH_ENABLE_MPS_FALLBACK=1 when device is "mps" so unsupported ops
+# (e.g. deformable attention) fall back to CPU instead of crashing.
+device: mps
+use_ema: true
+gradient_checkpointing: true   # cuts memory at the cost of ~20% speed
+checkpoint_interval: 5
+
+# --- Early stopping -----------------------------------------------------------
+early_stopping: true
+early_stopping_patience: 5
+early_stopping_min_delta: 0.001
+early_stopping_use_ema: true
+
+# --- Logging ------------------------------------------------------------------
+# Requires: pip install "rfdetr[metrics]"
+tensorboard: false
+wandb: false
+project: rf-detr-finetune
+run: null
